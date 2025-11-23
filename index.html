@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>JuriPredictor – Demo</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --bg: #0f172a;
+      --bg-soft: #111827;
+      --card: #020617;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.1);
+      --accent-strong: #0ea5e9;
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+      --danger: #f97373;
+      --warning: #facc15;
+      --success: #4ade80;
+      --border: #1f2937;
+      --radius-lg: 18px;
+      --radius-xl: 22px;
+      --shadow-soft: 0 18px 40px rgba(15, 23, 42, 0.75);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #1f2937 0, #020617 45%, #000 100%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .shell {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 24px 16px 40px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: .07em;
+      color: var(--accent);
+    }
+
+    h1 {
+      margin: 18px 0 8px;
+      font-size: clamp(28px, 4vw, 34px);
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+      max-width: 650px;
+      margin-inline: auto;
+    }
+
+    /* Landing cards */
+    .landing {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 20px;
+      margin-top: 28px;
+    }
+
+    .choice-card {
+      background: radial-gradient(circle at top left, rgba(56, 189, 248, 0.18), transparent 55%),
+                  var(--card);
+      border-radius: var(--radius-xl);
+      padding: 20px 18px;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      box-shadow: var(--shadow-soft);
+      cursor: pointer;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .choice-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--accent-strong);
+      box-shadow: 0 22px 50px rgba(15, 23, 42, 0.9);
+    }
+
+    .choice-title {
+      font-weight: 600;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .chip {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      color: var(--muted);
+    }
+
+    .choice-body {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .choice-footer {
+      margin-top: auto;
+      font-size: 12px;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .choice-footer span {
+      font-size: 16px;
+    }
+
+    /* Panel de análisis */
+    .panel {
+      margin-top: 28px;
+      display: none;
+    }
+
+    .panel-card {
+      background: rgba(15, 23, 42, 0.96);
+      border-radius: var(--radius-xl);
+      border: 1px solid rgba(31, 41, 55, 0.9);
+      box-shadow: var(--shadow-soft);
+      padding: 20px 18px 22px;
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .panel-title {
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    .mode-pill {
+      font-size: 11px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mode-pill-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--accent);
+    }
+
+    form {
+      display: grid;
+      gap: 14px;
+    }
+
+    label {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 130px;
+      border-radius: 12px;
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      background: rgba(15, 23, 42, 0.95);
+      color: var(--text);
+      padding: 10px 11px;
+      font-family: inherit;
+      font-size: 13px;
+      resize: vertical;
+      outline: none;
+    }
+
+    textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35);
+    }
+
+    select {
+      width: 100%;
+      border-radius: 10px;
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      background: rgba(15, 23, 42, 0.95);
+      color: var(--text);
+      padding: 7px 9px;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+      gap: 12px;
+    }
+
+    @media (max-width: 720px) {
+      .row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .actions {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 8px;
+    }
+
+    button {
+      background: linear-gradient(90deg, var(--accent), var(--accent-strong));
+      color: #020617;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 12px 30px rgba(56, 189, 248, 0.4);
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 16px 40px rgba(56, 189, 248, 0.55);
+    }
+
+    button span {
+      font-size: 16px;
+    }
+
+    /* Resultados */
+    .results {
+      margin-top: 24px;
+      display: none;
+    }
+
+    .results-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+      gap: 16px;
+    }
+
+    @media (max-width: 900px) {
+      .results-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .r-card {
+      background: rgba(15, 23, 42, 0.98);
+      border-radius: var(--radius-lg);
+      border: 1px solid rgba(31, 41, 55, 0.9);
+      padding: 14px 12px 14px;
+    }
+
+    .r-title {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .r-sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      color: var(--muted);
+      margin-right: 6px;
+      margin-bottom: 4px;
+    }
+
+    .list {
+      list-style: none;
+      padding-left: 0;
+      margin: 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .list li {
+      margin-bottom: 4px;
+    }
+
+    .pill-metric {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      font-size: 11px;
+      margin-bottom: 6px;
+    }
+
+    .pill-label {
+      color: var(--muted);
+    }
+    .pill-value {
+      font-weight: 600;
+    }
+
+    /* Barras de probabilidad */
+    .bar-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      margin-bottom: 6px;
+      gap: 6px;
+    }
+
+    .bar-label {
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .bar-track {
+      flex: 1;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(51, 65, 85, 0.9);
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-strong));
+      transition: width 0.4s ease;
+    }
+
+    .bar-val {
+      width: 40px;
+      text-align: right;
+      color: var(--muted);
+    }
+
+    /* Tabla comparativa juzgados */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    th, td {
+      padding: 6px 6px;
+      border-bottom: 1px solid rgba(31, 41, 55, 0.9);
+    }
+
+    th {
+      text-align: left;
+      color: #e5e7eb;
+      font-weight: 500;
+      background: rgba(15, 23, 42, 0.9);
+    }
+
+    tr.highlight {
+      background: rgba(34, 197, 94, 0.08);
+    }
+
+    .badge-rec {
+      font-size: 10px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(34, 197, 94, 0.6);
+      color: var(--success);
+      display: inline-block;
+    }
+
+    /* IRC */
+    .irc-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+    }
+
+    .irc-score {
+      font-size: 26px;
+      font-weight: 700;
+    }
+
+    .irc-chip {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .irc-bar-wrap {
+      margin-top: 8px;
+      margin-bottom: 6px;
+    }
+
+    .irc-bar-track {
+      width: 100%;
+      height: 9px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(51, 65, 85, 0.9);
+      overflow: hidden;
+    }
+
+    .irc-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--success), var(--warning), var(--danger));
+      transition: width 0.4s ease;
+    }
+
+    .irc-scale {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* Recomendación estratégica */
+    .rec-label {
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .rec-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      margin-bottom: 6px;
+    }
+
+    .rec-pill.litigio-fuerte {
+      border-color: rgba(74, 222, 128, 0.7);
+      color: var(--success);
+    }
+    .rec-pill.mezcla {
+      border-color: rgba(250, 204, 21, 0.7);
+      color: var(--warning);
+    }
+    .rec-pill.negociar {
+      border-color: rgba(248, 113, 113, 0.7);
+      color: var(--danger);
+    }
+
+    .rec-text {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .rec-list {
+      margin: 6px 0 0;
+      padding-left: 18px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    footer {
+      margin-top: 30px;
+      text-align: center;
+      font-size: 10px;
+      color: var(--muted);
+      opacity: 0.75;
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div class="badge">
+        <span>DEMO INTERACTIVA</span>
+        <span>JuriPredictor</span>
+      </div>
+      <h1>Predicción judicial + riesgo de cobro (IRC)</h1>
+      <p class="subtitle">
+        Versión demo: subí una demanda, elegí si querés ver el análisis con juzgado específico o sin juzgado,
+        y JuriPredictor simula el informe completo, incluyendo el Índice de Riesgo de Cobro (IRC) y una
+        recomendación estratégica.
+      </p>
+    </header>
+
+    <!-- Elección de modo -->
+    <section id="landing" class="landing">
+      <div class="choice-card" data-mode="sin">
+        <div class="choice-title">
+          Sin juzgado definido
+          <span class="chip">Explorar escenarios</span>
+        </div>
+        <div class="choice-body">
+          Ideal para estimar cómo podría salir el caso en distintos juzgados del mismo fuero.
+          JuriPredictor compara el caso con la historia de varios tribunales y muestra en cuál
+          se observa mejor performance histórica.
+        </div>
+        <div class="choice-footer">
+          <span>→</span>
+          <span>Probar comparativa entre juzgados</span>
+        </div>
+      </div>
+
+      <div class="choice-card" data-mode="con">
+        <div class="choice-title">
+          Con juzgado definido
+          <span class="chip">Análisis profundo</span>
+        </div>
+        <div class="choice-body">
+          Pensado para cuando el expediente ya está radicado o se conoce el juzgado probable.
+          El sistema simula la probabilidad de éxito por rubro, el estilo del tribunal y el
+          Índice de Riesgo de Cobro del demandado.
+        </div>
+        <div class="choice-footer">
+          <span>→</span>
+          <span>Probar análisis por tribunal</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Panel de análisis -->
+    <section id="panel" class="panel">
+      <div class="panel-card">
+        <div class="panel-header">
+          <div class="panel-title">Cargar demanda para análisis (demo)</div>
+          <div class="mode-pill">
+            <span class="mode-pill-dot"></span>
+            <span id="mode-label">Modo sin juzgado</span>
+          </div>
+        </div>
+
+        <form id="form">
+          <div class="row">
+            <div>
+              <label for="demanda">Pegá o escribí brevemente la demanda (texto libre)</label>
+              <textarea id="demanda" placeholder="Ejemplo: Reclamo laboral por despido sin causa, con rubros de indemnización art. 245 LCT, vacaciones no gozadas, SAC proporcional, multas art. 2 ley 25.323 y art. 80 LCT, más diferencias salariales..."></textarea>
+            </div>
+            <div id="juzgado-wrapper">
+              <label for="juzgado">Seleccioná un juzgado laboral (demo)</label>
+              <select id="juzgado">
+                <option value="JL1">Juzgado Laboral N.º 1 – Neuquén</option>
+                <option value="JL2" selected>Juzgado Laboral N.º 2 – Neuquén</option>
+                <option value="JL3">Juzgado Laboral N.º 3 – Neuquén</option>
+              </select>
+              <p style="margin:6px 0 0;font-size:11px;color:var(--muted);">
+                En la demo los resultados están simulados, pero reflejan el tipo de información
+                que verías con datos reales.
+              </p>
+            </div>
+          </div>
+          <div class="actions">
+            <button type="submit">
+              <span>⚖️</span>
+              <span>Analizar demanda (demo)</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- Resultados -->
+    <section id="results" class="results">
+      <div class="results-grid">
+        <!-- Columna izquierda: análisis demanda + probabilidad -->
+        <div class="r-card">
+          <div class="r-title">Resumen de la demanda (simulado)</div>
+          <div class="r-sub">
+            Extracción automática de rubros reclamados y estructura básica del caso. En la demo
+            se muestra un ejemplo típico de reclamo laboral de despido.
+          </div>
+
+          <div style="margin-bottom:6px;">
+            <span class="tag">Despido sin causa</span>
+            <span class="tag">Relación laboral registrada</span>
+            <span class="tag">Indemnización art. 245 LCT</span>
+            <span class="tag">Multa art. 2 ley 25.323</span>
+            <span class="tag">Certificados art. 80 LCT</span>
+          </div>
+
+          <ul class="list" style="margin-top:6px;">
+            <li>• Parte actora: Trabajador/a (simulado).</li>
+            <li>• Parte demandada: Empresa de servicios petroleros (simulada).</li>
+            <li>• Antigüedad: 8 años (estimada a partir del texto).</li>
+            <li>• Rubros principales: indemnización art. 245, SAC proporcional, vacaciones no gozadas,
+                multa art. 2 ley 25.323, multa art. 80 LCT.</li>
+            <li>• Monto base demandado (simulado): $ 2.500.000 + intereses.</li>
+          </ul>
+
+          <hr style="border:none;border-top:1px solid rgba(31,41,55,0.9);margin:10px 0;" />
+
+          <div class="r-title">Probabilidad estimada de éxito</div>
+          <div class="r-sub">Valores simulados para ilustrar el tipo de salida estadística del modelo.</div>
+
+          <div class="pill-metric">
+            <span class="pill-label">Probabilidad global favorable (actor):</span>
+            <span class="pill-value" id="prob-global">78%</span>
+          </div>
+
+          <div style="margin-top:6px;">
+            <div class="bar-row">
+              <div class="bar-label">Indemnización art. 245 LCT</div>
+              <div class="bar-track">
+                <div class="bar-fill" style="width:85%;"></div>
+              </div>
+              <div class="bar-val">85%</div>
+            </div>
+            <div class="bar-row">
+              <div class="bar-label">SAC proporcional</div>
+              <div class="bar-track">
+                <div class="bar-fill" style="width:80%;"></div>
+              </div>
+              <div class="bar-val">80%</div>
+            </div>
+            <div class="bar-row">
+              <div class="bar-label">Vacaciones no gozadas</div>
+              <div class="bar-track">
+                <div class="bar-fill" style="width:92%;"></div>
+              </div>
+              <div class="bar-val">92%</div>
+            </div>
+            <div class="bar-row">
+              <div class="bar-label">Multa art. 2 ley 25.323</div>
+              <div class="bar-track">
+                <div class="bar-fill" style="width:60%;"></div>
+              </div>
+              <div class="bar-val">60%</div>
+            </div>
+            <div class="bar-row">
+              <div class="bar-label">Certificados art. 80 LCT</div>
+              <div class="bar-track">
+                <div class="bar-fill" style="width:55%;"></div>
+              </div>
+              <div class="bar-val">55%</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Columna derecha: juzgados / IRC / recomendación -->
+        <div class="r-card">
+          <div id="block-juzgados">
+            <div class="r-title">Comparativa entre juzgados (modo sin juzgado)</div>
+            <div class="r-sub">
+              Simulación de cómo podría verse el caso en distintos juzgados laborales de la misma jurisdicción.
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th>Juzgado laboral (demo)</th>
+                  <th>Prob. favorable</th>
+                  <th>Condena típica</th>
+                  <th>Estrategia sugerida</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Juzgado Laboral N.º 1</td>
+                  <td>65%</td>
+                  <td>$ 1,8 M</td>
+                  <td>Litigar con apertura a acuerdo</td>
+                </tr>
+                <tr class="highlight">
+                  <td>Juzgado Laboral N.º 2</td>
+                  <td>78%</td>
+                  <td>$ 2,1 M</td>
+                  <td>
+                    <span class="badge-rec">Mejor perfil histórico</span>
+                  </td>
+                </tr>
+                <tr>
+                  <td>Juzgado Laboral N.º 3</td>
+                  <td>59%</td>
+                  <td>$ 1,6 M</td>
+                  <td>Perfil más conservador</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div id="block-juzgado-unico" style="display:none;">
+            <div class="r-title">Perfil histórico del juzgado (modo con juzgado)</div>
+            <div class="r-sub" id="juzgado-nombre">
+              Juzgado Laboral N.º 2 – Neuquén (simulado)
+            </div>
+            <ul class="list">
+              <li>• Tendencia a admitir indemnización art. 245 LCT con inclusión de SAC en un porcentaje significativo.</li>
+              <li>• Aplicación moderada de multas del art. 2 ley 25.323 (en casos con intimaciones claras y diferencias relevantes).</li>
+              <li>• Criterio intermedio respecto de certificados art. 80 LCT (admite pero ajusta montos).</li>
+              <li>• Condenas promedio en casos similares: entre $ 2 M y $ 2,3 M (sin contar intereses).</li>
+            </ul>
+          </div>
+
+          <hr style="border:none;border-top:1px solid rgba(31,41,55,0.9);margin:10px 0;" />
+
+          <!-- IRC -->
+          <div>
+            <div class="r-title">Índice de Riesgo de Cobro (IRC) – Demandado</div>
+            <div class="r-sub">
+              Métrica propia (0 a 100) que estima el riesgo de incobrabilidad combinando información judicial
+              y crediticia simulada. A mayor IRC, mayor riesgo de no cobrar total o parcialmente.
+            </div>
+
+            <div class="irc-header">
+              <div>
+                <div class="irc-score" id="irc-score">74 / 100</div>
+                <div class="irc-bar-wrap">
+                  <div class="irc-bar-track">
+                    <div class="irc-bar-fill" id="irc-bar" style="width:74%;"></div>
+                  </div>
+                  <div class="irc-scale">
+                    <span>Bajo</span>
+                    <span>Medio</span>
+                    <span>Alto</span>
+                    <span>Crítico</span>
+                  </div>
+                </div>
+              </div>
+              <div>
+                <div class="irc-chip" id="irc-category-chip">
+                  <span style="width:8px;height:8px;border-radius:999px;background:var(--danger);"></span>
+                  <span id="irc-category-label">Riesgo alto</span>
+                </div>
+              </div>
+            </div>
+
+            <ul class="list" style="margin-top:6px;">
+              <li>• Categoría BCRA simulada: situación 3 (problemas medios).</li>
+              <li>• Juicios previos como demandado (últimos 5 años): 4, con 2 embargos vigentes.</li>
+              <li>• Sin quiebra ni concurso, pero con historial de morosidad relevante.</li>
+              <li>• Monto actual del caso relativamente alto respecto del tamaño estimado de la empresa.</li>
+            </ul>
+          </div>
+
+          <hr style="border:none;border-top:1px solid rgba(31,41,55,0.9);margin:10px 0;" />
+
+          <!-- Recomendación estratégica -->
+          <div>
+            <div class="r-title">Recomendación estratégica (demo)</div>
+            <div class="r-sub">
+              Basada en la combinación entre probabilidad de éxito jurídica y nivel de riesgo de cobro (IRC).
+            </div>
+
+            <div id="rec-pill" class="rec-pill mezcla">
+              <span>⚖️</span>
+              <span id="rec-label-text">Litigar con perfil negociador fuerte</span>
+            </div>
+
+            <div class="rec-text" id="rec-main-text">
+              En este escenario de demo, la probabilidad jurídica de obtener una sentencia favorable es alta (≈78%),
+              pero el Índice de Riesgo de Cobro (74/100) indica un nivel elevado de riesgo de incobrabilidad.
+              La estrategia sugerida es sostener el litigio con firmeza, pero priorizando acuerdos tempranos y
+              medidas de aseguramiento de cobro.
+            </div>
+
+            <ul class="rec-list" id="rec-bullets">
+              <li>• Explorar acuerdos antes de la sentencia, aprovechando la fortaleza jurídica del caso.</li>
+              <li>• Analizar medidas cautelares (embargos preventivos, inhibiciones) si el marco legal lo permite.</li>
+              <li>• Ser prudente al proyectar el monto efectivamente cobrable, aun con sentencia favorable.</li>
+              <li>• Re evaluar la conveniencia de seguir hasta instancias superiores en caso de demoras excesivas.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      Demo de concepto – Todos los datos mostrados son simulados a efectos de presentación.
+    </footer>
+  </div>
+
+  <script>
+    const landing = document.getElementById('landing');
+    const panel = document.getElementById('panel');
+    const resultsSection = document.getElementById('results');
+    const modeLabel = document.getElementById('mode-label');
+    const juzgadoWrapper = document.getElementById('juzgado-wrapper');
+    const blockJuzgados = document.getElementById('block-juzgados');
+    const blockJuzgadoUnico = document.getElementById('block-juzgado-unico');
+    const juzgadoNombre = document.getElementById('juzgado-nombre');
+    const form = document.getElementById('form');
+
+    let activeMode = 'sin'; // 'sin' o 'con'
+
+    // Elegir modo desde las tarjetas
+    document.querySelectorAll('.choice-card').forEach(card => {
+      card.addEventListener('click', () => {
+        activeMode = card.getAttribute('data-mode') === 'con' ? 'con' : 'sin';
+        updateModeUI();
+        landing.style.display = 'none';
+        panel.style.display = 'block';
+        // Scroll suave al panel
+        panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+
+    function updateModeUI() {
+      if (activeMode === 'sin') {
+        modeLabel.textContent = 'Modo sin juzgado (comparativo)';
+        juzgadoWrapper.style.display = 'none';
+        blockJuzgados.style.display = 'block';
+        blockJuzgadoUnico.style.display = 'none';
+      } else {
+        modeLabel.textContent = 'Modo con juzgado (análisis por tribunal)';
+        juzgadoWrapper.style.display = 'block';
+        blockJuzgados.style.display = 'none';
+        blockJuzgadoUnico.style.display = 'block';
+        // Actualizar nombre simulado según select
+        const sel = document.getElementById('juzgado');
+        setJuzgadoNombre(sel.value);
+        sel.addEventListener('change', (e) => setJuzgadoNombre(e.target.value));
+      }
+    }
+
+    function setJuzgadoNombre(code) {
+      let txt = '';
+      if (code === 'JL1') txt = 'Juzgado Laboral N.º 1 – Neuquén (simulado)';
+      else if (code === 'JL2') txt = 'Juzgado Laboral N.º 2 – Neuquén (simulado)';
+      else txt = 'Juzgado Laboral N.º 3 – Neuquén (simulado)';
+      juzgadoNombre.textContent = txt;
+    }
+
+    // Cálculo simple de recomendación según probabilidad global e IRC
+    function getRecommendation(prob, irc) {
+      // prob e irc en rango 0–1
+      let label, styleClass, mainText, bullets;
+
+      if (prob < 0.4) {
+        label = 'Evitar litigio y priorizar negociación';
+        styleClass = 'negociar';
+        mainText =
+          'La probabilidad jurídica de éxito es baja en este escenario de demo. ' +
+          'Aun con un riesgo de cobro moderado, el foco estratégico debería estar en explorar acuerdos tempranos ' +
+          'o alternativas no judiciales, evitando costos y tiempos de un litigio con pocas chances.';
+        bullets = [
+          '• Evaluar seriamente la conveniencia económica de iniciar o continuar la demanda.',
+          '• Priorizar propuestas de acuerdo razonables antes de escalar el conflicto.',
+          '• Reservar recursos para casos con mejor combinación de probabilidad jurídica y cobrabilidad.',
+          '• Usar el análisis como insumo para sincerar expectativas con el cliente.'
+        ];
+      } else if (prob >= 0.7 && irc <= 0.4) {
+        label = 'Litigar con intensidad (caso fuerte y cobrable)';
+        styleClass = 'litigio-fuerte';
+        mainText =
+          'La demo muestra una probabilidad de éxito alta con un nivel de riesgo de cobro bajo. ' +
+          'Es un escenario típico para sostener el litigio con decisión, proyectando una alta chance ' +
+          'de obtener y efectivizar una condena favorable.';
+        bullets = [
+          '• Sostener el litigio con una postura firme, sin descartar acuerdos pero sin urgencia.',
+          '• Proyectar con más confianza la cobrabilidad de la eventual sentencia.',
+          '• Considerar el caso como candidato para financiación externa (litigation finance) si encaja en la cartera.',
+          '• Utilizar la fortaleza estadística como argumento en la negociación.'
+        ];
+      } else if (prob >= 0.7 && irc > 0.4) {
+        label = 'Litigar con perfil negociador fuerte';
+        styleClass = 'mezcla';
+        mainText =
+          'En esta demo, la probabilidad jurídica de obtener una sentencia favorable es alta, pero el Índice de ' +
+          'Riesgo de Cobro se ubica en una zona elevada. El caso es bueno en derecho, pero la capacidad real ' +
+          'de cobro del demandado puede comprometer el resultado económico final.';
+        bullets = [
+          '• Mantener una estrategia de litigio sólida para preservar la posición jurídica.',
+          '• Al mismo tiempo, dar prioridad a acuerdos tempranos y realistas, considerando el riesgo de incobrabilidad.',
+          '• Analizar medidas cautelares para asegurar bienes o fondos siempre que sea legalmente viable.',
+          '• Informar al cliente que “ganar en el expediente” no garantiza cobrar el 100% del crédito.'
+        ];
+      } else {
+        // prob media (0.4–0.7) en combinación con irc cualquiera
+        label = 'Estrategia mixta: litigar y medir el riesgo económico';
+        styleClass = 'mezcla';
+        mainText =
+          'La probabilidad de éxito es intermedia en este escenario de demo. Sumada al nivel de riesgo de cobro, ' +
+          'conviene adoptar una estrategia equilibrada: avanzar en el litigio, pero utilizando activamente el ' +
+          'análisis de riesgo para definir puntos de quiebre, techos de acuerdo y plazos.';
+        bullets = [
+          '• Avanzar con el litigio para no perder posición, pero con metas claras de negociación.',
+          '• Definir de antemano hasta qué punto tiene sentido económico seguir (por tiempo y costos).',
+          '• Ajustar la expectativa de monto cobrable a la luz del IRC y no sólo del monto teórico.',
+          '• Revisar la estrategia si cambian las condiciones patrimoniales del demandado.'
+        ];
+      }
+
+      return { label, styleClass, mainText, bullets };
+    }
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+
+      // En esta demo, los valores son fijos; podrías adaptarlos según el contenido de la demanda si quisieras.
+      const probGlobal = 0.78; // 78% prob. favorable
+      const irc = 0.74;        // 74/100 riesgo de cobro
+
+      // Actualizar texto de probabilidad global
+      document.getElementById('prob-global').textContent = Math.round(probGlobal * 100) + '%';
+
+      // Actualizar IRC
+      const ircScoreEl = document.getElementById('irc-score');
+      const ircBarEl = document.getElementById('irc-bar');
+      const ircCategoryLabel = document.getElementById('irc-category-label');
+      const ircCategoryChip = document.getElementById('irc-category-chip');
+
+      const ircPercent = Math.round(irc * 100);
+      ircScoreEl.textContent = ircPercent + ' / 100';
+      ircBarEl.style.width = ircPercent + '%';
+
+      let catLabel = '';
+      let dotColor = '';
+
+      if (ircPercent <= 30) {
+        catLabel = 'Riesgo bajo';
+        dotColor = 'var(--success)';
+      } else if (ircPercent <= 60) {
+        catLabel = 'Riesgo medio';
+        dotColor = 'var(--warning)';
+      } else if (ircPercent <= 80) {
+        catLabel = 'Riesgo alto';
+        dotColor = 'var(--danger)';
+      } else {
+        catLabel = 'Riesgo crítico';
+        dotColor = 'var(--danger)';
+      }
+
+      ircCategoryLabel.textContent = catLabel;
+      ircCategoryChip.querySelector('span').style.background = dotColor;
+
+      // Recomendación estratégica
+      const rec = getRecommendation(probGlobal, irc);
+      const recPill = document.getElementById('rec-pill');
+      const recLabelText = document.getElementById('rec-label-text');
+      const recMainText = document.getElementById('rec-main-text');
+      const recBullets = document.getElementById('rec-bullets');
+
+      recPill.className = 'rec-pill ' + rec.styleClass;
+      recLabelText.textContent = rec.label;
+      recMainText.textContent = rec.mainText;
+
+      // Limpiar y volver a armar bullets
+      recBullets.innerHTML = '';
+      rec.bullets.forEach(b => {
+        const li = document.createElement('li');
+        li.textContent = b;
+        recBullets.appendChild(li);
+      });
+
+      // Mostrar resultados
+      resultsSection.style.display = 'block';
+      resultsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+
+    // Inicializar UI por si entra directo
+    updateModeUI();
+  </script>
+</body>
+</html>
+```0
